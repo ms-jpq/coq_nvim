@@ -2,6 +2,7 @@ local async = require "coq.lib.async"
 local atools = require "coq.lib.atools"
 local closable = require "coq.lib.closable"
 local compile = require "coq.producers.snippets.compile"
+local fs = require "coq.lib.fs"
 local fs_cache = require "coq.lib.fs_cache"
 local itertools = require "coq.lib.itertools"
 local path = require "coq.lib.path"
@@ -16,7 +17,7 @@ local USER_DIR = "coq-user-snippets"
 ---@param file string
 ---@return string?
 local neosnippet_ft = function(file)
-  local name = vim.fs.basename(file)
+  local name = fs.basename(file)
   for _, ext in pairs { ".snippets", ".snippet", ".snips", ".snip" } do
     if vim.endswith(name, ext) then
       return string.lower(string.sub(name, 1, #name - #ext))

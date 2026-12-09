@@ -1,4 +1,5 @@
 local atools = require "coq.lib.atools"
+local fs = require "coq.lib.fs"
 local json = require "coq.lib.json"
 
 local M = {}
@@ -33,7 +34,7 @@ end
 ---@param data string
 ---@return uv.error_name?
 local write_atomic = function(path, data)
-  local m_err = atools.fs.mkdirp(vim.fs.dirname(path))
+  local m_err = atools.fs.mkdirp(fs.dirname(path))
   if m_err then
     return m_err
   end

@@ -1,5 +1,6 @@
 local async = require "coq.lib.async"
 local closable = require "coq.lib.closable"
+local fs = require "coq.lib.fs"
 local lib = require "coq.lib"
 
 local MODE_RW = tonumber("0644", 8)
@@ -91,7 +92,7 @@ M.mkdirp = function(path)
     return nil
   end
 
-  local p_err = M.mkdirp(vim.fs.dirname(path))
+  local p_err = M.mkdirp(fs.dirname(path))
   if p_err then
     return p_err
   end

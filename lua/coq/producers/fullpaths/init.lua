@@ -1,5 +1,6 @@
 local async = require "coq.lib.async"
 local atools = require "coq.lib.atools"
+local fs = require "coq.lib.fs"
 local lib = require "coq.lib"
 local match = require "coq.lib.index.rank.match"
 local parse = require "coq.producers.fullpaths.parse"
@@ -30,7 +31,7 @@ local scan_root = function(opts, root, ignores, cand)
 
       for i, full, kind in vim.iter(files):enumerate() do
         local relative = vim.fs.relpath(root, full)
-        if kind == "file" and relative and not wildignore.is_ignored(ignores, vim.fs.basename(full), full) then
+        if kind == "file" and relative and not wildignore.is_ignored(ignores, fs.basename(full), full) then
           local rel = string.gsub(relative, "/", cand.local_sep)
           local segments = vim.split(rel, cand.local_sep, { plain = true, trimempty = true })
           local filters = vim.iter({ rel, unpack(segments) }):unique():totable()

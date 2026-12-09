@@ -1,3 +1,4 @@
+local fs = require "coq.lib.fs"
 local lib = require "coq.lib"
 local set = require "coq.lib.set"
 
@@ -50,7 +51,7 @@ end
 ---@param p string
 ---@return string
 M.stem = function(p)
-  return (string.gsub(vim.fs.basename(p), "(.)%.[^.]+$", "%1"))
+  return (string.gsub(fs.basename(p), "(.)%.[^.]+$", "%1"))
 end
 
 ---@param seps lib.Set<string>
@@ -84,7 +85,7 @@ M.bases = function(resolution, ctx)
       if base == M.RESOLUTION.cwd then
         coroutine.yield(ctx.cwd)
       elseif base == M.RESOLUTION.file and ctx.filename ~= "" then
-        coroutine.yield(vim.fs.dirname(ctx.filename))
+        coroutine.yield(fs.dirname(ctx.filename))
       end
     end
   end)
