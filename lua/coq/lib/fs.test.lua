@@ -17,6 +17,8 @@ T.describe({ "fs path components" }, function(test)
       { "..", ".", ".." },
       { "/", "/", "" },
       { "//", "//", "" },
+      { "///", "///", "" },
+      { "///dogs", "///", "dogs" },
       { "//dogs", "//", "dogs" },
       { "/dogs", "/", "dogs" },
       { "/dogs/fido.lua", "/dogs", "fido.lua" },
@@ -26,6 +28,8 @@ T.describe({ "fs path components" }, function(test)
       { "dogs//fido", "dogs", "fido" },
       { "/dogs/.hidden", "/dogs", ".hidden" },
       { "//server/share/fido", "//server/share", "fido" },
+      { "//server/share/", "//server/share", "" },
+      { "//server/share//fido", "//server/share", "fido" },
     } do
       test({ platform, case[1] }, function()
         T.eq({ fs.dirname(case[1]), fs.basename(case[1]) }, { case[2], case[3] })
@@ -37,7 +41,12 @@ T.describe({ "fs path components" }, function(test)
       { "C:", "C:", "", ".", "C:" },
       { [[C:\dogs\fido]], "C:/dogs", "fido", ".", [[C:\dogs\fido]] },
       { "C:/fido", "C:/", "fido", "C:", "fido" },
+      { [[\fido]], "/", "fido", ".", [[\fido]] },
+      { [[C:\\fido]], "C:/", "fido", ".", [[C:\\fido]] },
       { [[\\server\share\fido]], "//server/share", "fido", ".", [[\\server\share\fido]] },
+      { [[\\server\share\]], "//server/share", "", ".", [[\\server\share\]] },
+      { [[\\?\C:\fido]], "//?/C:", "fido", ".", [[\\?\C:\fido]] },
+      { [[\\?\UNC\server\share\fido]], "//?/UNC/server/share", "fido", ".", [[\\?\UNC\server\share\fido]] },
     } do
       test({ platform, case[1] }, function()
         local index = platform == "windows" and 2 or 4

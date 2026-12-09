@@ -1,6 +1,7 @@
 local T = require "coq.lib.test"
 local async = require "coq.lib.async"
 local config = require "coq.config"
+local lib = require "coq.lib"
 local lib_path = require "coq.lib.path"
 local paths = require "coq.producers.paths"
 
@@ -92,6 +93,55 @@ local words_of = function(items)
 end
 
 T.describe({ "paths.matcher" }, function(test)
+  for _, case in ipairs {
+    { name = "repeated parent separator", leading = "", parent = "//", typed = "./sp" },
+    { name = "repeated typed separator", leading = "", parent = "/", typed = ".//sp" },
+    { name = "double-slash root", leading = "/", parent = "//", typed = "./sp" },
+    { name = "triple-slash root", leading = "//", parent = "//", typed = ".//sp" },
+  } do
+    if not lib.is_windows or case.leading == "" then
+      test({ case.name }, function()
+        lib.scope(function(defer)
+          local dir = tmpdir()
+          defer(function()
+            vim.fn.delete(dir, "rf")
+          end)
+          touch(dir .. "/spot.txt")
+          local ctx = ctx_of {
+            cwd = "/nowhere",
+            filename = case.leading .. dir .. case.parent .. "current.lua",
+            line_before = case.typed,
+            line = case.typed,
+            pos = { 1, #case.typed },
+          }
+          local base = assert(lib_path.bases({ "file" }, ctx)())
+          local expected = assert(vim.uv.fs_stat(dir))
+          local actual = assert(vim.uv.fs_stat(base))
+          T.eq({ actual.dev, actual.ino }, { expected.dev, expected.ino })
+
+          local settings = settings_with { clients = { paths = { resolution = { "file" } } } }
+          local items = run_matcher(settings, ctx)
+          T.eq(words_of(items), { "spot.txt" })
+          local edit = items[1].meta.lsp.item.textEdit
+          T.eq(
+            string.sub(case.typed, 1, edit.range.start.character) .. edit.newText,
+            string.sub(case.typed, 1, -3) .. "spot.txt"
+          )
+
+          local absolute = case.leading .. dir .. case.parent .. "sp"
+          ctx.line_before, ctx.line, ctx.pos = absolute, absolute, { 1, #absolute }
+          items = run_matcher(settings, ctx)
+          T.eq(words_of(items), { "spot.txt" })
+          edit = items[1].meta.lsp.item.textEdit
+          T.eq(
+            string.sub(absolute, 1, edit.range.start.character) .. edit.newText,
+            string.sub(absolute, 1, -3) .. "spot.txt"
+          )
+        end)
+      end)
+    end
+  end
+
   test({ "./ lists the cwd as files and folders" }, function()
     local dir = tmpdir()
     touch(dir .. "/spot.txt")
